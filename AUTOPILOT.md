@@ -33,5 +33,6 @@
 - 없음
 
 ## 기록
+- 2026-12-18 1회차 질문 답변(사용자): "계획대로 계속" → 다음 할 일 순서 그대로
 - 2026-12-18 1회차: ptEncode(xml) 추가(ptDecode의 역함수, CompressionStream deflate + Twofish EAX). tests/t_enc.js: 왕복 3건 OK, Twofish 공식 시험값 OK. 주의: ptDecode는 48바이트 미만 파일을 거부함(실제 내보내기는 훨씬 큼). 테스트는 이제 저장소 tests/ 에 둠(작업 공간이 바뀌어도 남도록). UI 변화 없음 → Artifact 게시 안 함
 - 2026-12-18 오토파일럿 시작. 목표 = 시안 ⑤만, 배포까지 자동. 새 작업 공간이라 이전 테스트 폴더(/home/user/pktwork)와 시험용 .pkt가 없음 → 다시 만들어야 함. 실제 PT 저장 .pkt 본보기 없음(Drive에도 없음) → .pkt는 "실험"으로 표시
