@@ -4672,6 +4672,26 @@ render();       toast("정리 전으로 되돌렸습니다.");
       return new TextDecoder().decode(await qUncompress(x));
     }
   }
+  // the reverse of ptDecode: XML → zlib (Qt qCompress layout) → PT 7+ obfuscation + Twofish EAX (key 0x89×16, nonce 0x10×16)
+  async function ptEncode(xml) {
+    const raw = new TextEncoder().encode(xml);
+    const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+    const m = z.length + 4, s2 = new Uint8Array(m);
+    s2[0] = raw.length >>> 24; s2[1] = (raw.length >>> 16) & 255; s2[2] = (raw.length >>> 8) & 255; s2[3] = raw.length & 255; s2.set(z, 4);
+    for (let i = 0; i < m; i++) s2[i] ^= (m - i) & 255;
+    const ks = PT_TF.key(new Uint8Array(16).fill(0x89)), E = b => { const o = new Uint8Array(16); PT_TF.enc(ks, b, 0, o, 0); return o; };
+    const xor = (a, b) => a.map((v, i) => v ^ b[i]);
+    const dbl = b => { const o = new Uint8Array(16), c = b[0] >> 7; for (let i = 0; i < 15; i++) o[i] = ((b[i] << 1) | (b[i + 1] >> 7)) & 255; o[15] = ((b[15] << 1) & 255) ^ (c ? 0x87 : 0); return o; };
+    const K1 = dbl(E(new Uint8Array(16))), K2 = dbl(K1);
+    const cmac = d => { const n = Math.max(1, Math.ceil(d.length / 16)); let st = new Uint8Array(16); for (let i = 0; i < n; i++) { let blk = new Uint8Array(16); const part = d.subarray(i * 16, i * 16 + 16); blk.set(part); if (i === n - 1) { if (part.length === 16) blk = xor(blk, K1); else { blk[part.length] = 0x80; blk = xor(blk, K2); } } st = E(xor(st, blk)); } return st; };
+    const omac = (t, d) => { const b = new Uint8Array(16 + d.length); b[15] = t; b.set(d, 16); return cmac(b); };
+    const N = omac(0, new Uint8Array(16).fill(0x10)), ctr = N.slice(), ct = new Uint8Array(m);
+    for (let o = 0; o < m; o += 16) { const k = E(ctr); for (let j = 0; j < 16 && o + j < m; j++) ct[o + j] = s2[o + j] ^ k[j]; for (let j = 15; j >= 0; j--) { ctr[j] = (ctr[j] + 1) & 255; if (ctr[j]) break; } }
+    const tag = xor(xor(N, omac(1, new Uint8Array(0))), omac(2, ct)), body = new Uint8Array(m + 16); body.set(ct); body.set(tag, m);
+    const n = body.length, out = new Uint8Array(n);
+    for (let i = 0; i < n; i++) out[n - 1 - i] = body[i] ^ ((n - Math.imul(i, n)) & 255);
+    return out;
+  }
   const PT_KIND = { Router: "router", Switch: "switch", MultiLayerSwitch: "l3switch", ASA: "firewall", Firewall: "firewall" };
   const PT_MODEL = { "PC-PT": "PC", "Laptop-PT": "Laptop", "Server-PT": "Server", "Printer-PT": "Printer", "ASA 5505": "ASA5505", "ASA 5506": "ASA5506-X", "ASA5506": "ASA5506-X" };
   const PT_IFT = new Set(IFT.map(t => t.k));

@@ -21,12 +21,10 @@
 진행 중
 
 ## 다음 할 일
-1. 사라진 테스트 기반 다시 만들기: 스크래치패드에 Playwright 스크립트(샘플 .pkt 생성기 mk.js 포함 — 앱의 PT_TF Twofish를 재사용해 XML→.pkt 암호화)
-2. 앱에 ptEncode(xml, version) 구현 (ptDecode의 역함수) + 왕복 테스트
-3. ptFromProject(): 프로젝트 → PT XML (readPacketTracer/ptToProject가 읽는 구조의 역방향)
-4. ptScript(): 설정 스크립트 텍스트
-5. 파일 메뉴 + 내보내기 대화상자 UI, saveFile로 저장
-6. 테스트(PC·휴대폰), 회귀 테스트 → 배포
+1. ptFromProject(): 프로젝트 → PT XML (ptToProject가 읽는 구조의 역방향: NETWORK/DEVICES/DEVICE/ENGINE{TYPE model, NAME, SAVE_REF_ID, MODULE/SLOT/MODULE/MODEL, RUNNINGCONFIG/LINE}, WORKSPACE/LOGICAL/X·Y, LINKS/LINK{TYPE eCopper·eFiber·eSerial, CABLE{FROM, TO, PORT×2, TYPE eStraightThrough·eCrossOver}}) + VERSION 9.0.0.0810. 테스트: 내보낸 .pkt를 앱의 "Packet Tracer 파일 불러오기"로 다시 읽어 장비·포트·IP·케이블 일치 (tests/t_ptx.js)
+2. ptScript(): 설정 스크립트 텍스트 (장비 목록·모듈, 케이블표, 장비별 enable/conf t … end/write memory, PC IP 안내) + 테스트
+3. 파일 메뉴 "Packet Tracer 파일로 저장" + 대화상자(.pkt 실험 / 설정 스크립트, PT 버전 선택, 담기는 것 ✓△✗ 목록), saveFile로 저장
+4. 테스트(PC·휴대폰) + 기존 기능 확인 → Artifact 게시 → GitHub push → 상태 완료
 
 ## 승인 대기 (아직 반영 안 됨)
 - 없음
@@ -35,4 +33,5 @@
 - 없음
 
 ## 기록
+- 2026-12-18 1회차: ptEncode(xml) 추가(ptDecode의 역함수, CompressionStream deflate + Twofish EAX). tests/t_enc.js: 왕복 3건 OK, Twofish 공식 시험값 OK. 주의: ptDecode는 48바이트 미만 파일을 거부함(실제 내보내기는 훨씬 큼). 테스트는 이제 저장소 tests/ 에 둠(작업 공간이 바뀌어도 남도록). UI 변화 없음 → Artifact 게시 안 함
 - 2026-12-18 오토파일럿 시작. 목표 = 시안 ⑤만, 배포까지 자동. 새 작업 공간이라 이전 테스트 폴더(/home/user/pktwork)와 시험용 .pkt가 없음 → 다시 만들어야 함. 실제 PT 저장 .pkt 본보기 없음(Drive에도 없음) → .pkt는 "실험"으로 표시
