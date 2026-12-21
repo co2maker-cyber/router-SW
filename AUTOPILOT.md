@@ -18,7 +18,7 @@
 - 무응답 시: 안전한 작업만 계속 (테스트 작성·코드 정리·로컬 검증). 목표 밖 새 기능은 하지 않음
 
 ## 현재 상태
-진행 중
+중지
 
 ## 다음 할 일
 1. ptFromProject(): 프로젝트 → PT XML (ptToProject가 읽는 구조의 역방향: NETWORK/DEVICES/DEVICE/ENGINE{TYPE model, NAME, SAVE_REF_ID, MODULE/SLOT/MODULE/MODEL, RUNNINGCONFIG/LINE}, WORKSPACE/LOGICAL/X·Y, LINKS/LINK{TYPE eCopper·eFiber·eSerial, CABLE{FROM, TO, PORT×2, TYPE eStraightThrough·eCrossOver}}) + VERSION 9.0.0.0810. 테스트: 내보낸 .pkt를 앱의 "Packet Tracer 파일 불러오기"로 다시 읽어 장비·포트·IP·케이블 일치 (tests/t_ptx.js)
@@ -33,6 +33,7 @@
 - 없음
 
 ## 기록
+- 2026-12-21 사용자 "잠깐 중지" → 상태 중지(예약 작업은 남겨 둠). 원인 확인: 12-18~12-21 매시간 실행은 돌았지만 예약 세션에 저장소 쓰기 권한이 없어 push 403 → 2회차 작업(ptFromProject·설정 스크립트 일부)이 매번 그 세션 안에만 남고 사라짐. 재개 전에 예약 작업이 저장소에 push할 수 있게 고쳐야 함
 - 2026-12-18 1회차 질문 답변(사용자): "계획대로 계속" → 다음 할 일 순서 그대로
 - 2026-12-18 1회차: ptEncode(xml) 추가(ptDecode의 역함수, CompressionStream deflate + Twofish EAX). tests/t_enc.js: 왕복 3건 OK, Twofish 공식 시험값 OK. 주의: ptDecode는 48바이트 미만 파일을 거부함(실제 내보내기는 훨씬 큼). 테스트는 이제 저장소 tests/ 에 둠(작업 공간이 바뀌어도 남도록). UI 변화 없음 → Artifact 게시 안 함
 - 2026-12-18 오토파일럿 시작. 목표 = 시안 ⑤만, 배포까지 자동. 새 작업 공간이라 이전 테스트 폴더(/home/user/pktwork)와 시험용 .pkt가 없음 → 다시 만들어야 함. 실제 PT 저장 .pkt 본보기 없음(Drive에도 없음) → .pkt는 "실험"으로 표시
